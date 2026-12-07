@@ -32,6 +32,8 @@ import { StepPick } from './browserPick'
 import { makeAgentGraph } from './agentGraph'
 import { Donut } from './donut'
 import { makeCurrentComposition } from './currentComposition'
+import { makeBiliLine } from './biliLine'
+import { useBili } from '../bili'
 import { EVENT_FILTERS, eventFilterLabelOf, makeEventList } from './events'
 import type { EventKindFilter } from './events'
 import { makeFileCard } from './fileCard'
@@ -118,6 +120,7 @@ export function makeContextView(
   const StackedBar = makeStackedBar(kit)
   const Legend = makeLegend(kit)
   const CurrentComposition = makeCurrentComposition(kit, StackedBar, Legend)
+  const BiliLine = makeBiliLine(kit)
   const TimelineChart = makeTimelineChart(kit)
   const TimelineOverview = makeTimelineOverview(kit)
   const RequestDetail = makeRequestDetail(kit, StackedBar, Legend)
@@ -138,6 +141,7 @@ export function makeContextView(
 
   function ContextViewBody(props: ContextViewProps): ReactElement {
     const sessionId = props.sessionId
+    const bili = useBili(sessionId)
     const inSidebar = props.host === 'sidebar'
     const { source, data: sessionData, pressure, breakdown, usage } = useContextSession(props)
     const data = sessionData ?? COLD_TIMELINE
@@ -686,6 +690,7 @@ export function makeContextView(
         subtitle={subtitle}
         hoverKey={hoverCat}
         onHoverKey={handleHoverKey}
+        footer={<BiliLine bili={bili} />}
       />
     )
     const timelineBase = {

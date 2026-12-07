@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react'
+import { type ReactElement, type ReactNode } from 'react'
 import type { Headline } from '../headline'
 import type { ViewKit } from '../viewkit'
 import { IconGauge } from '../primitives'
@@ -11,6 +11,7 @@ export interface CurrentCompositionProps {
   subtitle?: string
   hoverKey?: string | null
   onHoverKey?: (key: string | null) => void
+  footer?: ReactNode
 }
 
 export function makeCurrentComposition(
@@ -55,6 +56,7 @@ export function makeCurrentComposition(
           reserve={head.reserve}
         />
         <Legend parts={head.parts} hoverKey={props.hoverKey} onHoverKey={props.onHoverKey} />
+        {props.footer}
       </div>
     )
   }

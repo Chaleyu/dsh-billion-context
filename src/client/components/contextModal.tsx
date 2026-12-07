@@ -13,8 +13,10 @@ import { useSessionDetailWarm } from '../prefetch'
 import { COLD_TIMELINE } from '../coldTimeline'
 import { makeDeltaFetcher, useTimelineSource } from '../timelineSource'
 import type { ViewKit } from '../viewkit'
+import { useBili } from '../bili'
 import { useConversationSurface } from './useConversationSurface'
 import { makeContextBrowser } from './browser'
+import { makeBiliLine } from './biliLine'
 import { makeCurrentComposition } from './currentComposition'
 import { makeDetailNote } from './detailNote'
 import { makeErrorBoundary } from './errorBoundary'
@@ -38,6 +40,7 @@ export function makeContextModal(
   const { t } = kit
   const StackedBar = makeStackedBar(kit)
   const Legend = makeLegend(kit)
+  const BiliLine = makeBiliLine(kit)
   const CurrentComposition = makeCurrentComposition(kit, StackedBar, Legend)
   const ContextBrowser = makeContextBrowser(kit, StackedBar, settings)
   const DetailNote = makeDetailNote(kit)
@@ -58,6 +61,7 @@ export function makeContextModal(
 
   function ContextModalBody(props: ContextModalProps): ReactElement {
     const sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
+    const bili = useBili(sessionId)
     const source = useTimelineSource(props)
     const data = source.data ?? COLD_TIMELINE
     const pressure = projectionOf(props, 'contextPressure', contextPressureOf)
@@ -148,6 +152,7 @@ export function makeContextModal(
                     subtitle={subtitle}
                     hoverKey={hoverCat}
                     onHoverKey={setHoverCat}
+                    footer={<BiliLine bili={bili} />}
                   />
                   <ContextBrowser
                     data={data}

@@ -19,6 +19,8 @@ import { useSessionsSnapshot } from '../agentHeads'
 import type { ViewKit } from '../viewkit'
 import { QuietBoundary } from './quietBoundary'
 import { makeStackedBar } from './stackedBar'
+import { makeBiliLine } from './biliLine'
+import { useBili } from '../bili'
 import { PanelTip, type TipContent } from './tip'
 import { briefTipRowsOf, usePanelBrief } from './panelBrief'
 import { IconChevronUp } from '../primitives'
@@ -126,6 +128,7 @@ export function makeContextSection(ctx: ClientCtx, kit: ViewKit): (props: Contex
   const signed = (value: number): string => value > 0 ? '+' + fmt(value) : fmt(value)
   const stepHead = (turn?: number, step?: number): string => t('tip.stepAt', { t: turn ?? 0, s: step ?? 0 })
   const StackedBar = makeStackedBar(kit)
+  const BiliLine = makeBiliLine(kit)
   function ContextSectionBody(props: ContextSectionProps): ReactElement | null {
     kit.useLocaleTick()
     const sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
@@ -150,6 +153,7 @@ export function makeContextSection(ctx: ClientCtx, kit: ViewKit): (props: Contex
     const rows = recent === null ? null : recent.requests
     const events = recent === null ? EMPTY_RECENT.events : recent.events
     const subagents = useSubagentCount(ctx, sessionId)
+    const bili = useBili(props.sessionId)
     const steps = useMemo(() => (rows === null ? [] : panelStepsOf(rows)), [rows])
     const flags = useMemo(() => (rows === null ? [] : panelFlagsOf(rows, events)), [rows, events])
     const shownRows = useMemo(() => (rows === null ? [] : panelShownRowsOf(rows)), [rows])
@@ -253,6 +257,7 @@ export function makeContextSection(ctx: ClientCtx, kit: ViewKit): (props: Contex
             : null}
           <Arrow />
         </button>
+        <BiliLine bili={bili} />
         <div
           className={'lc-psec-collapsible' + (folded || settling ? ' lc-psec-collapsible-clip' : '')}
           onTransitionEnd={settleFold}

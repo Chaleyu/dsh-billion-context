@@ -20,6 +20,7 @@ import { watchFleetTab } from './fleetTab'
 import { makeAgentHeads } from './agentHeads'
 import { watchHistoryFaces } from './historyPage'
 import { resetVersionSource } from './versionSource'
+import { resetBili } from './bili'
 import { registerCostRefresh, resetCostRefresh } from './costRefresh'
 import { watchPlacement } from './placement'
 import { watchGate } from './toggleGate'
@@ -49,6 +50,7 @@ import './styles/overview.css'
 import './styles/contextPanel.css'
 import './styles/dateRange.css'
 import './styles/recom.css'
+import './styles/bili.css'
 
 const NS = 'dsh-context'
 
@@ -84,6 +86,7 @@ function apply(ctx: ClientCtx): void {
     resetTimelineDetailStores()
     clearAttachmentPaths()
     resetVersionSource()
+    resetBili()
     resetCostRefresh()
     disposeRetention()
   }, 'dsh-context: warm-up timers')

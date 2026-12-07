@@ -1,0 +1,7 @@
+.lc-bili { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc-bili-label { color: var(--dsw-alias-label-tertiary); }
+.lc-bili b { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; }
+.lc-bili-source, .lc-bili-meta, .lc-bili-badge { color: var(--dsw-alias-label-tertiary); font-size: 11px; }
+.lc-bili-stale .lc-bili-badge { color: var(--dsw-alias-brand-primary); }
+.lc-bili a { color: var(--dsw-alias-brand-primary); font-size: 11px; }
+.lc-bili a:hover { background: var(--dsw-alias-interactive-bg-hover); }
