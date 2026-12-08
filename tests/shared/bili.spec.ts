@@ -34,9 +34,37 @@ describe('bili status decoding', () => {
         blocks: [{ id: 'b1', tier: 1, active: true }],
         lastSeen: 3000,
         sentView: { sentTotal: 420, anchor: { tokens: 400, kind: 'usage' }, categories: [{ key: 'sysprompt', tokens: 100 }] },
+        report: { growth: null, categories: [{ key: 'sysprompt', tokens: 100, pct: 25 }], protectedMass: null, foldCount: null, switchCount: null, compressCreditTokens: null, compressibleRanges: null, panel: null },
         webUrl: 'http://127.0.0.1:18788/view',
       },
     )
+  })
+
+test('the report decodes leniently and never fails the status', () => {
+    const empty = { growth: null, categories: null, protectedMass: null, foldCount: null, switchCount: null, compressCreditTokens: null, compressibleRanges: null, panel: null }
+    assert.deepEqual(biliStatusOf(biliStatusFixture(), 's1')?.report, empty)
+    assert.deepEqual(biliStatusOf(biliStatusFixture({
+      contextView: {
+        growth: 6358,
+        categories: [null, { tokens: 5 }, { key: 'tool', tokens: 'many' }, { key: 'text', tokens: 7 }],
+        folds: [{ seq: 1 }, { seq: 2 }],
+        switches: [{ dim: 'model' }],
+        protectedMass: { hardTokens: 4480, hardCount: 3, zoneTokens: 5795, zoneCount: 5, topCarriers: [null, { label: 'x' }, { tokens: 'x' }, { tokens: 900, label: 'system prompt' }] },
+      },
+      compressCreditTokens: 0,
+      compressibleRanges: [null, { startRef: 5, endRef: 'm2', count: 1, tokens: 1 }, { startRef: 'm3', endRef: 6, count: 1, tokens: 1 }, { startRef: 'm4', endRef: 'm5', count: 'x', tokens: 1 }, { startRef: 'm6', endRef: 'm7', count: 1, tokens: 'x' }, { startRef: 'm00001', endRef: 'm00002', count: 3, tokens: 400 }],
+      panel: 'REPORT',
+    }), 's1')?.report, {
+      growth: 6358,
+      categories: [{ key: 'text', tokens: 7, pct: null }],
+      protectedMass: { hardTokens: 4480, hardCount: 3, zoneTokens: 5795, zoneCount: 5, topCarriers: [{ tokens: 900, label: 'system prompt' }] },
+      foldCount: 2,
+      switchCount: 1,
+      compressCreditTokens: 0,
+      compressibleRanges: [{ startRef: 'm00001', endRef: 'm00002', count: 3, tokens: 400 }],
+      panel: 'REPORT',
+    })
+    assert.deepEqual(biliStatusOf(biliStatusFixture({ contextView: { categories: 'none', folds: 'x', switches: 'y', protectedMass: 'z' }, compressibleRanges: 'none', panel: 7 }), 's1')?.report, empty)
   })
 
   test('estimate and unavailable sources keep their nullable fields', () => {

@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { asPlainObject, stringOf } from '../shared/decode'
-import { biliManifestProblemOf, parseBiliStatus, type BiliManifest, type BiliRead } from '../shared/bili'
+import { biliManifestProblemOf, parseBiliStatus, type BiliManifest, type BiliWire } from '../shared/bili'
 import { failure, mountPostRoute, readBody, reply } from './postRoute'
 
 export const BILI_ROUTE = '/api/dsh-context/bili'
@@ -105,7 +105,7 @@ async function manifestOf(origin: string): Promise<ManifestRead> {
   }
 }
 
-export async function readBili(sessionId: string, warn: BiliWarn): Promise<BiliRead> {
+export async function readBili(sessionId: string, warn: BiliWarn): Promise<BiliWire> {
   const text = await originReader()
   const rawOrigin = text === null ? undefined : stringOf(asPlainObject(parseJson(text))?.origin)
   if (rawOrigin === undefined) return { state: 'unavailable', reason: 'no-origin', detail: '' }
@@ -130,13 +130,18 @@ export async function readBili(sessionId: string, warn: BiliWarn): Promise<BiliR
       if (response.status !== 404) warnOnce(warn, `dsh-context: billion-context status for "${sessionId}" answered HTTP ${response.status}`)
       return { state: 'unavailable', reason: 'status', detail: `HTTP ${response.status}` }
     }
-    const payload: unknown = await response.json()
-    const parsed = parseBiliStatus(payload, sessionId)
+    const record = asPlainObject(await response.json())
+    if (record === null) {
+      const problem = 'status payload is not an object'
+      warnOnce(warn, `dsh-context: billion-context status for "${sessionId}" is invalid (${problem})`)
+      return { state: 'unavailable', reason: 'invalid', detail: problem }
+    }
+    const parsed = parseBiliStatus(record, sessionId)
     if (!('status' in parsed)) {
       warnOnce(warn, `dsh-context: billion-context status for "${sessionId}" is invalid (${parsed.problem})`)
       return { state: 'unavailable', reason: 'invalid', detail: parsed.problem.slice(0, DETAIL_LIMIT) }
     }
-    return { state: 'ready', origin, version: manifest.version, commit: manifest.commit, status: parsed.status, readAt: Date.now() }
+    return { state: 'ready', origin, version: manifest.version, commit: manifest.commit, status: record, readAt: Date.now() }
   } catch (error) {
     cachedManifest = null
     warnOnce(warn, `dsh-context: billion-context status for "${sessionId}" could not be read (${detailOf(error)})`)

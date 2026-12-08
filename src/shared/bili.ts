@@ -21,6 +21,43 @@ export interface BiliSentView {
   categories: BiliCategory[] | null
 }
 
+export interface BiliReportCategory {
+  key: string
+  tokens: number
+  pct: number | null
+}
+
+export interface BiliCarrier {
+  tokens: number
+  label: string
+}
+
+export interface BiliProtectedMass {
+  hardTokens: number | null
+  hardCount: number | null
+  zoneTokens: number | null
+  zoneCount: number | null
+  topCarriers: BiliCarrier[] | null
+}
+
+export interface BiliCompressibleRange {
+  startRef: string
+  endRef: string
+  count: number
+  tokens: number
+}
+
+export interface BiliReport {
+  growth: number | null
+  categories: BiliReportCategory[] | null
+  protectedMass: BiliProtectedMass | null
+  foldCount: number | null
+  switchCount: number | null
+  compressCreditTokens: number | null
+  compressibleRanges: BiliCompressibleRange[] | null
+  panel: string | null
+}
+
 export interface BiliStatus {
   conversationId: string
   sessionId: string
@@ -38,6 +75,7 @@ export interface BiliStatus {
   blocks: BiliBlock[]
   lastSeen: number
   sentView: BiliSentView | null
+  report: BiliReport
   webUrl: string | null
 }
 
@@ -66,6 +104,17 @@ export interface BiliUnavailable {
 }
 
 export type BiliRead = BiliReady | BiliUnavailable
+
+export interface BiliReadyWire {
+  state: 'ready'
+  origin: string
+  version: string
+  commit: string
+  status: Record<string, unknown>
+  readAt: number
+}
+
+export type BiliWire = BiliReadyWire | BiliUnavailable
 
 export type BiliStatusParse = { status: BiliStatus } | { problem: string }
 
@@ -119,6 +168,71 @@ function sentViewOf(value: unknown): BiliSentView | null {
     sentTotal: sentTotal !== null && sentTotal >= 0 ? sentTotal : null,
     anchor,
     categories: Array.isArray(view.categories) ? categories : null,
+  }
+}
+
+function reportCategoriesOf(value: unknown): BiliReportCategory[] | null {
+  if (!Array.isArray(value)) return null
+  const categories: BiliReportCategory[] = []
+  for (const item of value) {
+    const record = asPlainObject(item)
+    const tokens = record === null ? null : finiteOf(record.tokens)
+    if (record !== null && typeof record.key === 'string' && tokens !== null) categories.push({ key: record.key, tokens, pct: finiteOf(record.pct) })
+  }
+  return categories
+}
+
+function carriersOf(value: unknown): BiliCarrier[] | null {
+  if (!Array.isArray(value)) return null
+  const carriers: BiliCarrier[] = []
+  for (const item of value) {
+    const record = asPlainObject(item)
+    const tokens = record === null ? null : finiteOf(record.tokens)
+    if (record !== null && typeof record.label === 'string' && tokens !== null) carriers.push({ tokens, label: record.label })
+  }
+  return carriers
+}
+
+function protectedMassOf(value: unknown): BiliProtectedMass | null {
+  const record = asPlainObject(value)
+  if (record === null) return null
+  return {
+    hardTokens: finiteOf(record.hardTokens),
+    hardCount: finiteOf(record.hardCount),
+    zoneTokens: finiteOf(record.zoneTokens),
+    zoneCount: finiteOf(record.zoneCount),
+    topCarriers: carriersOf(record.topCarriers),
+  }
+}
+
+function countOf(value: unknown): number | null {
+  return Array.isArray(value) ? value.length : null
+}
+
+function rangesOf(value: unknown): BiliCompressibleRange[] | null {
+  if (!Array.isArray(value)) return null
+  const ranges: BiliCompressibleRange[] = []
+  for (const item of value) {
+    const record = asPlainObject(item)
+    const count = record === null ? null : finiteOf(record.count)
+    const tokens = record === null ? null : finiteOf(record.tokens)
+    if (record === null || typeof record.startRef !== 'string' || typeof record.endRef !== 'string' || count === null || tokens === null) continue
+    ranges.push({ startRef: record.startRef, endRef: record.endRef, count, tokens })
+  }
+  return ranges
+}
+
+function reportOf(record: Record<string, unknown>): BiliReport {
+  const view = asPlainObject(record.contextView)
+  return {
+    growth: view === null ? null : finiteOf(view.growth),
+    categories: view === null ? null : reportCategoriesOf(view.categories),
+    protectedMass: view === null ? null : protectedMassOf(view.protectedMass),
+    foldCount: view === null ? null : countOf(view.folds),
+    switchCount: view === null ? null : countOf(view.switches),
+    compressCreditTokens: finiteOf(record.compressCreditTokens),
+    compressibleRanges: rangesOf(record.compressibleRanges),
+    panel: typeof record.panel === 'string' ? record.panel : null,
   }
 }
 
@@ -178,6 +292,7 @@ export function parseBiliStatus(value: unknown, conversationId: string): BiliSta
       blocks,
       lastSeen,
       sentView: sentViewOf(record.contextView),
+      report: reportOf(record),
       webUrl: webUrlOf(record.webUrl),
     },
   }

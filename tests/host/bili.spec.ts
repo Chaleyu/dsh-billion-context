@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, test, vi } from 'vitest'
-import { biliStatusOf } from '../../src/shared/bili'
 import { BILI_ROUTE, biliOriginPath, loopbackOriginOf, readBili, readOriginFile, resetBiliCache, setBiliFetcher, setBiliOriginReader, watchBiliChannel, type BiliWarn } from '../../src/host/bili'
 import { BILI_ORIGIN as ORIGIN, biliManifestFixture, biliStatusFixture } from '../helpers/biliFixture'
 import { fakeCtx, postJson } from './helpers/ctx'
@@ -122,15 +121,17 @@ describe('readBili', () => {
 
 
   test('an unknown session is quiet, a failed status drops the cached manifest, and an invalid payload names its problem', async () => {
-    const { log } = stubProxy(ORIGIN, MANIFEST, ['status', ok(), { ok: false }, ok('other')])
+    const { log } = stubProxy(ORIGIN, MANIFEST, ['status', ok(), async () => null, { ok: false }, ok('other')])
     assert.deepEqual(await readBili('s1', warn), unavailable('status', 'HTTP 404'))
     assert.equal(warns.length, 0, 'a 404 is an unknown session, not a fault')
-    assert.deepEqual(await readBili('s1', warn), { state: 'ready', origin: ORIGIN, version: MANIFEST.version, commit: MANIFEST.commit, status: biliStatusOf(ok(), 's1'), readAt: 1_000_000 })
+    assert.deepEqual(await readBili('s1', warn), { state: 'ready', origin: ORIGIN, version: MANIFEST.version, commit: MANIFEST.commit, status: ok(), readAt: 1_000_000 })
     assert.equal(log.filter(entry => entry.url.endsWith('/manifest')).length, 2, 'the failed status re-reads the manifest')
+    assert.deepEqual(await readBili('s1', warn), unavailable('invalid', 'status payload is not an object'))
     assert.deepEqual(await readBili('s1', warn), unavailable('invalid', 'ok is not true'))
     assert.deepEqual(await readBili('s1', warn), unavailable('invalid', 'conversationId does not match the request'))
-    assert.ok(warns[0].endsWith('is invalid (ok is not true)'))
-    assert.ok(warns[1].endsWith('is invalid (conversationId does not match the request)'))
+    assert.ok(warns[0].endsWith('is invalid (status payload is not an object)'))
+    assert.ok(warns[1].endsWith('is invalid (ok is not true)'))
+    assert.ok(warns[2].endsWith('is invalid (conversationId does not match the request)'))
     assert.ok(log.every(entry => entry.redirect === 'error'), 'the proxy is never followed off the loopback')
     assert.equal(log[0].url, ORIGIN + '/__bili/plugin/manifest')
     assert.equal(log[1].url, ORIGIN + '/__bili/plugin/status?conversationId=s1')
