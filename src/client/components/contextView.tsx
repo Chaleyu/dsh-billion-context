@@ -33,6 +33,7 @@ import { makeAgentGraph } from './agentGraph'
 import { Donut } from './donut'
 import { makeCurrentComposition } from './currentComposition'
 import { makeBiliLine } from './biliLine'
+import { makeBiliReport } from './biliReport'
 import { useBili } from '../bili'
 import { EVENT_FILTERS, eventFilterLabelOf, makeEventList } from './events'
 import type { EventKindFilter } from './events'
@@ -121,6 +122,7 @@ export function makeContextView(
   const Legend = makeLegend(kit)
   const CurrentComposition = makeCurrentComposition(kit, StackedBar, Legend)
   const BiliLine = makeBiliLine(kit)
+  const BiliReport = makeBiliReport(kit)
   const TimelineChart = makeTimelineChart(kit)
   const TimelineOverview = makeTimelineOverview(kit)
   const RequestDetail = makeRequestDetail(kit, StackedBar, Legend)
@@ -906,7 +908,7 @@ export function makeContextView(
         </div>
 
         <div className="lc-cols lc-cols-main">
-          <div className="lc-col flex-1 min-w-[min(360px,100%)]" ref={leftColRef}>{compositionCard}{timelineCard}</div>
+          <div className="lc-col flex-1 min-w-[min(360px,100%)]" ref={leftColRef}>{compositionCard}<BiliReport bili={bili} />{timelineCard}</div>
           <div
             ref={browserRef}
             className="lc-col lc-col-browser flex-1 min-w-[min(360px,100%)]"

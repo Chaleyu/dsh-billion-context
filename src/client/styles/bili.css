@@ -5,3 +5,30 @@
 .lc-bili-stale .lc-bili-badge { color: var(--dsw-alias-brand-primary); }
 .lc-bili a { color: var(--dsw-alias-brand-primary); font-size: 11px; }
 .lc-bili a:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.lc-bili-card .lc-bili-badge, .lc-bili-card .lc-bili-panel-btn { margin-left: auto; }
+.lc-bili-card .lc-bili-badge + .lc-bili-panel-btn { margin-left: 0; }
+.lc-bili-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc-bili-metric { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.lc-bili-metric span { color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-bili-metric b { color: var(--dsw-alias-label-primary); font-weight: 600; white-space: nowrap; }
+.lc-bili-wide { grid-column: 1 / -1; }
+.lc-bili-wide b { white-space: normal; text-align: right; }
+.lc-bili-cats { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc-bili-cat { display: grid; grid-template-columns: minmax(56px, 72px) 1fr auto auto; align-items: center; gap: 8px; min-width: 0; }
+.lc-bili-cat-key { color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-bili-cat-track { display: block; height: 6px; min-width: 24px; border-radius: 3px; background: var(--dsw-alias-bg-layer-2); overflow: hidden; }
+.lc-bili-cat-fill { display: block; height: 100%; border-radius: 3px; background: var(--dsw-alias-brand-primary); }
+.lc-bili-cat b { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.lc-bili-cat-pct { color: var(--dsw-alias-label-tertiary); font-size: 11px; min-width: 34px; text-align: right; }
+.lc-bili-group { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; min-width: 0; font-size: 12px; }
+.lc-bili-group > .lc-bili-label { color: var(--dsw-alias-label-tertiary); font-size: 11px; }
+.lc-bili-carrier { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.lc-bili-carrier span { color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-bili-carrier b { color: var(--dsw-alias-label-primary); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lc-bili-range { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-variant-numeric: tabular-nums; }
+.lc-bili-range span { color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+.lc-bili-range b { margin-left: auto; color: var(--dsw-alias-label-primary); font-weight: 600; white-space: nowrap; }
+.lc-bili-blocks { display: flex; flex-wrap: wrap; gap: 4px; }
+.lc-bili-block { padding: 0 6px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 18px; }
+.lc-bili-block-on { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
+.lc-bili-pre { margin-top: 8px; padding: 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
